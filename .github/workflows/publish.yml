@@ -1,0 +1,52 @@
+name: Refresh jobs and publish Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * *'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: recruitment-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Test official source parsers
+        run: python -m unittest discover -s scripts -p test_official.py
+      - name: Refresh public recruitment feeds
+        if: github.event_name != 'push'
+        run: python scripts/refresh.py --skip-offer
+      - name: Verify snapshot
+        run: python scripts/verify.py --today
+      - name: Save validated snapshot
+        if: github.event_name != 'push'
+        run: |
+          if ! git diff --quiet -- dist/data.js scripts/state.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add dist/data.js scripts/state.json
+            git commit -m "Refresh verified recruitment snapshot"
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - name: Publish Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
