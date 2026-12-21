@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI行业找工地图</title>
+<meta name="description" content="在 TieAi Jobs 查找国内、海外和远程 AI 工作。按公司、城市、职能与招聘类型筛选，收藏感兴趣的岗位并前往招聘页投递。">
+<meta name="theme-color" content="#6c39de">
+<meta property="og:title" content="AI行业找工地图">
+<meta property="og:description" content="在 TieAi Jobs 按城市、职能和时间找国内外 AI 实习、全职和远程机会。">
+<link rel="icon" href="tie.svg" type="image/svg+xml">
+<link rel="stylesheet" href="main.css">
+<script src="sky.js" defer></script>
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap header">
+    <a href="#jobs" class="brand" aria-label="TieAi Jobs 首页"><img src="tie.svg" width="38" height="36" alt=""><span>TieAi <em>Jobs</em></span></a>
+    <nav aria-label="主导航">
+      <a href="#jobs">找工作</a><a href="#companies">公司库</a>
+    </nav>
+    <div class="actions">
+      <a href="#saved" id="saved"><i data-icon="bookmark"></i>我的收藏<b id="savedCount" hidden></b></a>
+      <span class="vr"></span>
+      <button id="theme" class="iconbtn" aria-label="切换至深色模式" title="切换至深色模式"><i data-icon="moon"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="hero">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="intro">
+      <h1><em>AI</em>行业找工地图</h1>
+      <p id="stats"></p>
+      <form id="search" role="search">
+        <label class="query"><i data-icon="search"></i><input type="search" id="keyword" placeholder="搜索职位、公司或技能关键词" aria-label="搜索职位、公司或技能关键词" autocomplete="off"></label>
+        <label class="location"><i data-icon="map"></i><select id="city" aria-label="选择城市"></select><i data-icon="down"></i></label>
+        <button class="primary">搜索</button>
+      </form>
+      <div id="hot"></div>
+    </div>
+  </section>
+  <div id="other"></div>
+  <div id="workspace">
+    <aside id="filterPanel"></aside>
+    <section id="opportunities" aria-label="岗位列表">
+      <div class="toolbar">
+        <div id="regions" role="group" aria-label="地区与工作方式"></div>
+        <div class="sortActions">
+          <button class="mobileFilters" id="filterBtn"><i data-icon="filter"></i>筛选</button>
+          <label class="sortLabel"><i data-icon="sort"></i><select id="sort" aria-label="排序"><option value="match">推荐排序</option><option value="new">日期最新</option><option value="salary">薪资已标优先</option></select><i data-icon="down"></i></label>
+          <div id="view" role="group" aria-label="显示模式"><button class="iconbtn" data-view="grid" title="网格视图" aria-label="网格视图"><i data-icon="grid"></i></button><button class="iconbtn" data-view="list" title="列表视图" aria-label="列表视图"><i data-icon="list"></i></button></div>
+        </div>
+      </div>
+      <div id="selection"></div>
+      <div id="cards" class="cards"></div>
+      <div id="pager"></div>
+    </section>
+  </div>
+</main>
+<footer class="wrap">
+  <a class="brand" href="#jobs"><img src="tie.svg" width="28" height="26" alt=""><span>TieAi <em>Jobs</em></span></a>
+  <span id="updated"></span><a target="_blank" rel="noopener noreferrer" href="https://beian.miit.gov.cn/">粤ICP备2026189813号-1</a>
+</footer>
+<dialog id="filters" aria-label="筛选岗位"></dialog>
+<dialog id="detail" aria-label="岗位详情"></dialog>
+<div role="status" aria-live="polite" id="toast"></div>
+<noscript>打开 JavaScript 后即可浏览与筛选工作机会。</noscript>
+</body></html>

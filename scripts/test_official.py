@@ -103,5 +103,28 @@ class OfficialTests(unittest.TestCase):
         self.assertIsNone(official.jd_detail('<title>京东招聘-首页</title><main>首页</main>', '42'))
 
 
+    def test_xiaomi_identity_status_types_and_duties(self):
+        post = dict(id='42', title='商务实习生', description='协助大模型解决方案售前与客户拓展',
+                    requirement='本科', city_list=[dict(name='北京'), dict(name='上海')],
+                    recruit_type=dict(name='实习'), publish_time=1795439230929, channel_online_status=1)
+        def raw():
+            return json.dumps(dict(code=0, data=dict(job_post_detail=post)))
+        row = official.xiaomi_detail(raw(), 'internship', '42')
+        self.assertEqual(row['typ'], '实习')
+        self.assertEqual(row['loc'], '北京、上海')
+        self.assertEqual(row['date'], '2026-11-23')
+        self.assertEqual(row['link'], 'https://xiaomi.jobs.f.mioffice.cn/internship/position/42/detail')
+        with self.assertRaisesRegex(ValueError, 'identity'):
+            official.xiaomi_detail(raw(), 'internship', '43')
+        post['channel_online_status'] = 0
+        self.assertIsNone(official.xiaomi_detail(raw(), 'internship', '42'))
+        post.update(channel_online_status=1, description='负责客户拓展', requirement='熟悉大模型')
+        self.assertIsNone(official.xiaomi_detail(raw(), 'internship', '42'))
+        post.update(title='大模型平台产品经理', city_list=None, recruit_type=None, publish_time=None)
+        self.assertEqual(official.xiaomi_detail(raw(), 'campus', '42')['typ'], '校招')
+        with self.assertRaisesRegex(ValueError, 'schema'):
+            official.xiaomi_detail('{"code":0,"data":{}}', 'campus', '42')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -54,7 +54,7 @@ let st=defaults(),view=loadPref('view','grid'),filtered=[],timer,night=loadPref(
 const perPage=16,$hero=$('#hero'),$other=$('#other'),$workspace=$('#workspace'),$panel=$('#filterPanel'),$dialog=$('#detail'),$drawer=$('#filters');
 function msg(t){let el=$('#toast');clearTimeout(timer);el.textContent=t;el.classList.add('show');timer=setTimeout(()=>el.classList.remove('show'),2200)}
 function theme(){
- window.paintSky(night);
+ try { if (window.paintSky) window.paintSky(night); } catch (error) { console.warn('Decorative sky unavailable', error); }
  document.documentElement.classList.toggle('dark',night);
  const b=$('#theme');b.title='切换至'+(night?'浅':'深')+'色模式';b.setAttribute('aria-label',b.title);b.innerHTML=ic(night?'sun':'moon',20)
 }
@@ -85,7 +85,7 @@ $('#updated').textContent='数据整理于 '+date.replaceAll('-','.');
 $('#hot').innerHTML='热门搜索'+['Agent','产品经理','运营','大模型','国内实习','海外实习'].map(x=>`<button data-hot="${x}">${x}</button>`).join('');
 function logo(name){
  let file=Object.hasOwn(logos,name)&&logos[name],h=name.codePointAt(0)%6;
- return file?`<span class="logo"><img src="logos/${file}.svg" alt=""></span>`:`<span class="logo palette${h}">${esc([...name][0].toUpperCase())}</span>`;
+ return file?`<span class="logo"><img src="${window.JOB_LOGOS?.[file] || 'logos/'+file+'.svg'}" alt=""></span>`:`<span class="logo palette${h}">${esc([...name][0].toUpperCase())}</span>`;
 }
 function mark(j){
  let b=saved.has(j.id);return `<button class="save iconbtn" data-save="${j.id}" aria-pressed="${b}" title="${b?'取消收藏':'收藏岗位'}" aria-label="${b?'取消收藏':'收藏'} ${esc(j.title)}">${ic('bookmark',21)}</button>`

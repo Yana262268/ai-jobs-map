@@ -5,6 +5,54 @@ from datetime import datetime, timezone, timedelta
 from urllib.parse import urlencode
 from lxml import html
 
+# Public, individually verified official pages; this is not Xiaomi's full inventory.
+XIAOMI_DETAILS = [
+    ('index', '7688662233366235435'),
+    ('index', '7518973499428995181'),
+    ('campus', '7670885162934716714'),
+    ('internship', '7711349251435825449'),
+    ('index', '7717286734920894756'),
+    ('campus', '7670923797172586795'),
+    ('toptalent', '7646708297261533486'),
+    ('campus', '7681256024946542857'),
+    ('campus', '7668582520224844038'),
+    ('campus', '7697203277666765099'),
+    ('toptalent', '7646711858418829574'),
+]
+
+def xiaomi_detail(raw, section, post_id):
+    data = json.loads(raw)
+    p = (data.get('data') or {}).get('job_post_detail')
+    if data.get('code') != 0 or not isinstance(p, dict):
+        raise ValueError('Xiaomi official detail schema changed')
+    if str(p.get('id')) != post_id:
+        raise ValueError('Xiaomi detail identity mismatch')
+    if p.get('channel_online_status') != 1:
+        return None
+    title, duties = p.get('title'), p.get('description', '')
+    if not isinstance(title, str) or not title:
+        raise ValueError('Xiaomi title missing')
+    if not ai_job(title, duties):
+        return None
+    cities = p.get('city_list') or []
+    if not isinstance(cities, list):
+        raise ValueError('Xiaomi city schema changed')
+    recruit = (p.get('recruit_type') or {}).get('name', '')
+    typ = '实习' if '实习' in recruit or section == 'internship' else '校招' if section in ['campus', 'toptalent'] or '校招' in recruit else '社招'
+    published = p.get('publish_time')
+    return dict(link='https://xiaomi.jobs.f.mioffice.cn/%s/position/%s/detail' % (section, post_id),
+                title=title, company='小米', loc='、'.join(c.get('name', '') for c in cities if isinstance(c, dict)),
+                typ=typ, hint=plain(duties)[:450], date=epoch_date(published) if published else '', kind='发布')
+
+def xiaomi(fetch):
+    rows = []
+    for section, post_id in XIAOMI_DETAILS:
+        row = xiaomi_detail(fetch('xiaomi-' + post_id + '.json',
+            'https://xiaomi.jobs.f.mioffice.cn/api/v1/job/posts/' + post_id), section, post_id)
+        if row:
+            rows.append(row)
+    return rows
+
 AI = re.compile(r'混元|元宝|大模型|多模态|机器学习|深度学习|强化学习|生成式|文心|智能体|豆包|Seedance|AI\s*for\s*Science|(?<![a-z0-9])(?:AI|AIGC|LLMs?|Agents?|MaaS|TokenHub|RAG|NLP)(?![a-z0-9])', re.I)
 
 def plain(value):

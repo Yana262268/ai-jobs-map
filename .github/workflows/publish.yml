@@ -33,13 +33,15 @@ jobs:
         run: python scripts/refresh.py --skip-offer
       - name: Verify snapshot
         run: python scripts/verify.py --today
+      - name: Build self-contained page
+        run: python scripts/build.py
       - name: Save validated snapshot
         if: github.event_name != 'push'
         run: |
-          if ! git diff --quiet -- dist/data.js scripts/state.json; then
+          if ! git diff --quiet -- dist/data.js dist/index.html scripts/state.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add dist/data.js scripts/state.json
+            git add dist/data.js dist/index.html scripts/state.json
             git commit -m "Refresh verified recruitment snapshot"
             git push
           fi

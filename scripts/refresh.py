@@ -23,8 +23,8 @@ boards = [('Waymo','waymo','https://careers.withwaymo.com'),
           ('Mistral AI','mistral','https://jobs.ashbyhq.com')]
 names.extend(b[0] for b in boards)
 urls.extend(b[2] for b in boards)
-names.extend(['腾讯官方招聘','字节 Seed 官方招聘','百度官方招聘','美团官方招聘','京东官方招聘'])
-urls.extend(['https://careers.tencent.com','https://seed.bytedance.com','https://talent.baidu.com','https://zhaopin.meituan.com','https://zhaopin.jd.com'])
+names.extend(['腾讯官方招聘','字节 Seed 官方招聘','百度官方招聘','美团官方招聘','京东官方招聘','小米官方招聘'])
+urls.extend(['https://careers.tencent.com','https://seed.bytedance.com','https://talent.baidu.com','https://zhaopin.meituan.com','https://zhaopin.jd.com','https://xiaomi.jobs.f.mioffice.cn'])
 sources = [dict(name=n,url=u) for n,u in zip(names,urls)]
 for source,scope in zip(sources[15:],[
     '官方公开检索接口：混元、元宝、大模型、AI、Agent、MAAS、TokenHub 关键词逐页检索，按职责过滤 AI 相关岗位',
@@ -32,6 +32,7 @@ for source,scope in zip(sources[15:],[
     '社招、校招、实习列表各首屏，以及已核验的 8 个官方详情页，非百度全量招聘库',
     '官方公开接口：AI、大模型、智能体、机器学习、多模态五组关键词逐页检索，筛选开放且职责相关岗位',
     '公开可访问的 12 个官方详情页，核对岗位 ID、职责和申请入口，非京东全量招聘库',
+    '公开可访问的 11 个官方详情页，核对岗位 ID、开放状态与 AI 职责，非小米全量招聘库',
 ]):source['scope']=scope
 old = json.loads(dest.read_text().split('=',1)[1].rstrip(';\n')) if dest.exists() else {}
 state=Path(__file__).with_name('state.json')
@@ -183,11 +184,11 @@ def intern():
         add(x['jobUrl' if ashby else 'absolute_url'],x['title'],company,loc,typ='实习',date=when,kind='发布',remote=x.get('isRemote',False))
 
 def employer():
-    adapter=[official.tencent,official.bytedance,official.baidu,official.meituan,official.jd][sid-15]
+    adapter=[official.tencent,official.bytedance,official.baidu,official.meituan,official.jd,official.xiaomi][sid-15]
     for row in adapter(fetch):add(**row)
 
 successful=0
-for sid,fn in enumerate([ivyea,offer,datahub,bonjour,None,campus,jd,human,aijobs,vacancy]+[intern]*len(boards)+[employer]*5):
+for sid,fn in enumerate([ivyea,offer,datahub,bonjour,None,campus,jd,human,aijobs,vacancy]+[intern]*len(boards)+[employer]*6):
     if args.only_official and sid<15:
         rows.extend(j for j in old.get('jobs',[]) if j['s']==sid)
         if sid<len(old.get('sources',[])):sources[sid]=old['sources'][sid]
